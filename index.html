@@ -1728,7 +1728,9 @@ function renderFAQ(){
 
   if(!list) return;
 
-  const keyword = search ? search.value.toLowerCase().trim() : "";
+  const keyword = search
+    ? search.value.toLowerCase().trim()
+    : "";
 
   const filtered = faqData.filter(item => {
 
@@ -1744,91 +1746,64 @@ function renderFAQ(){
   });
 
   if(filtered.length === 0){
-
     list.innerHTML = `
       <div class="faq-contact">
         <h3>No results found</h3>
         <p>Walang FAQ na tumutugma sa iyong hinahanap.</p>
       </div>`;
-
     return;
   }
 
-  list.innerHTML = filtered.map(item=>`
-
+  list.innerHTML = filtered.map(item => `
     <div class="faq-item">
       <button class="faq-question" type="button">
         <span>${item.question}</span>
         <span>+</span>
       </button>
-
       <div class="faq-answer">
         ${item.answer}
       </div>
     </div>
-
   `).join("");
-
 }
 
-list.innerHTML = filtered.map((item,index)=>`
+window.filterFAQ = function(category, button){
 
-<div class="faq-item">
+  currentFAQCategory = category;
 
-<button class="faq-question" type="button">
-<span>${item.question}</span>
-<span>+</span>
-</button>
+  document.querySelectorAll(".faq-category").forEach(btn => {
+    btn.classList.remove("active");
+  });
 
-<div class="faq-answer">
-${item.answer}
-</div>
+  if(button) button.classList.add("active");
 
-</div>
-
-`).join("");
-
-
-window.filterFAQ = function(category,button){
-
-currentFAQCategory = category;
-
-document.querySelectorAll(".faq-category").forEach(btn=>{
-btn.classList.remove("active");
-});
-
-if(button) button.classList.add("active");
-
-renderFAQ();
-
+  renderFAQ();
 };
 
-document.getElementById("faqSearch")?.addEventListener("input",renderFAQ);
+document.getElementById("faqSearch")
+  ?.addEventListener("input", renderFAQ);
 
-document.getElementById("faqList")?.addEventListener("click", function(e){
+document.getElementById("faqList")
+  ?.addEventListener("click", function(e){
 
-  const question = e.target.closest(".faq-question");
+    const question = e.target.closest(".faq-question");
+    if(!question) return;
 
-  if(!question) return;
+    const item = question.closest(".faq-item");
+    if(!item) return;
 
-  const item = question.closest(".faq-item");
+    item.classList.toggle("open");
 
-  if(!item) return;
+    const symbol = question.querySelector("span:last-child");
 
-  item.classList.toggle("open");
-
-  const symbol = question.querySelector("span:last-child");
-
-  if(symbol){
-    symbol.textContent = item.classList.contains("open") ? "−" : "+";
-  }
-
-});
-  
-const question = e.target.closest(".faq-question");
-
+    if(symbol){
+      symbol.textContent =
+        item.classList.contains("open") ? "−" : "+";
+    }
+  });
 
 renderFAQ();
+
 /* ===================================
    SYSTEM SETTINGS
 =================================== */
