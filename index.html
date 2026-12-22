@@ -712,7 +712,8 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {
 getAuth,onAuthStateChanged,signInWithEmailAndPassword,
 signOut,EmailAuthProvider,reauthenticateWithCredential,
-updatePassword,updateProfile
+updatePassword,updateProfile,browserSessionPersistence,
+setPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
@@ -745,9 +746,10 @@ const ADMIN_UID="gM7JbdIMYuaUSfIyCPtos3pIZdx1";
 
 const firebaseApp=initializeApp(firebaseConfig);
 const auth=getAuth(firebaseApp);
+await setPersistence(auth,browserSessionPersistence);
 const db=getFirestore(firebaseApp);
 const storage=getStorage(firebaseApp);
-
+  
 let currentUser=null;
 let profitUnlocked=false;
 let currentForm="";
@@ -887,37 +889,39 @@ setInterval(updateClock,1000);
    LOGIN AND AUTHENTICATION
 =================================== */
 
-$("loginForm").addEventListener("submit",async e=>{
-e.preventDefault();
+$("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
 
-if(ADMIN_UID==="PASTE_YOUR_FIREBASE_ADMIN_UID_HERE"){
-notify("Please configure your Administrator UID first.");
-return;
-}
+    if (ADMIN_UID === "PASTE_YOUR_FIREBASE_ADMIN_UID_HERE") {
+        notify("Please configure your Administrator UID first.");
+        return;
+    }
 
-$("loginBtn").disabled=true;
+    $("loginBtn").disabled = true;
 
-try{
-const result=await signInWithEmailAndPassword(
-auth,
-$("loginEmail").value.trim(),
-$("loginPassword").value
-);
+    try {
+        await setPersistence(auth, browserSessionPersistence);
 
-if(!isAdmin(result.user)){
-await signOut(auth);
-notify("Unauthorized account. Administrator only.");
-return;
-}
+        const result = await signInWithEmailAndPassword(
+            auth,
+            $("loginEmail").value.trim(),
+            $("loginPassword").value
+        );
 
-$("loginPassword").value="";
-notify("Welcome, Administrator!");
+        if (!isAdmin(result.user)) {
+            await signOut(auth);
+            notify("Unauthorized account. Administrator only.");
+            return;
+        }
 
-}catch(err){
-notify(authError(err));
-}finally{
-$("loginBtn").disabled=false;
-}
+        $("loginPassword").value = "";
+        notify("Welcome, Administrator!");
+
+    } catch (err) {
+        notify(authError(err));
+    } finally {
+        $("loginBtn").disabled = false;
+    }
 });
 
 function authError(err){
@@ -931,29 +935,30 @@ const codes={
 return codes[err.code]||err.message;
 }
 
-onAuthStateChanged(auth,async user=>{
-if(user&&!isAdmin(user)){
-await signOut(auth);
-return;
-}
+onAuthStateChanged(auth, async user => {
+    if (user && !isAdmin(user)) {
+        await signOut(auth);
+        return;
+    }
 
-currentUser=user;
+    currentUser = user;
 
-$("loginScreen").classList.toggle("hidden",!!user);
-$("app").classList.toggle("hidden",!user);
+    $("loginScreen").classList.toggle("hidden", !!user);
+    $("app").classList.toggle("hidden", !user);
 
-if(user){
-$("headerName").textContent=user.displayName||"Administrator";
-$("headerEmail").textContent=user.email||"";
-$("profileDisplayName").textContent=user.displayName||"Administrator";
-$("profileDisplayEmail").textContent=user.email||"";
-$("profileName").value=user.displayName||"Administrator";
+    if (user) {
+        $("headerName").textContent = user.displayName || "Administrator";
+        $("headerEmail").textContent = user.email || "";
+        $("profileDisplayName").textContent = user.displayName || "Administrator";
+        $("profileDisplayEmail").textContent = user.email || "";
+        $("profileName").value = user.displayName || "Administrator";
 
-setPhoto(user.photoURL);
-await loadData();
-}else{
-profitUnlocked=false;
-}
+        setPhoto(user.photoURL);
+        await loadData();
+    } else {
+        profitUnlocked = false;
+        currentUser = null;
+    }
 });
 
 window.logout=async()=>{
