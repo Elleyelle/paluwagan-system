@@ -1006,41 +1006,53 @@ notify(err.message);
 }
 });
 
-$("photoFile").addEventListener("change",async e=>{
-const file=e.target.files[0];
-if(!file)return;
+$("photoFile").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-if(!file.type.startsWith("image/")){
-notify("Please select an image.");
-return;
-}
+    if (!file.type.startsWith("image/")) {
+        notify("Please select an image.");
+        return;
+    }
 
-if(file.size>5*1024*1024){
-notify("Maximum image size is 5MB.");
-return;
-}
+    if (file.size > 5 * 1024 * 1024) {
+        notify("Maximum image size is 5MB.");
+        return;
+    }
 
-try{
-notify("Uploading profile picture...");
+    try {
+        if (!currentUser) {
+            notify("Please login first.");
+            return;
+        }
 
-const location=ref(storage,
-"adminProfiles/"+currentUser.uid+"/profile.jpg");
+        notify("Uploading profile picture...");
 
-await uploadBytes(location,file);
+        const photoRef = ref(
+            storage,
+            "adminProfiles/" + currentUser.uid + "/" + Date.now() + ".jpg"
+        );
 
-const url=await getDownloadURL(location);
+        await uploadBytes(photoRef, file);
 
-await updateProfile(currentUser,{photoURL:url});
+        const url = await getDownloadURL(photoRef);
 
-await setDoc(doc(db,"settings","adminProfile"),{
-photoURL:url
-},{merge:true});
+        await setDoc(doc(db, "settings", "adminProfile"), {
+            photoURL: url
+        }, { merge: true });
 
-setPhoto(url);
-notify("Profile picture updated!");
-}catch(err){
-notify("Upload failed: "+err.message);
-}
+        await updateProfile(currentUser, {
+            photoURL: url
+        });
+
+        setPhoto(url);
+
+        notify("Profile picture updated successfully!");
+
+    } catch (err) {
+        console.error(err);
+        notify("Upload failed: " + err.message);
+    }
 });
 
 $("passwordForm").addEventListener("submit",async e=>{
