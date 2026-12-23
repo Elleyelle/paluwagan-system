@@ -476,7 +476,7 @@ max-width:90%;
 
 <div style="font-size:48px;margin-bottom:8px">🤝</div>
 
-<h1 style="font-size:38px;font-weight:800;margin:0;color:#2563eb;letter-spacing:1px">
+<h1 id="welcomeTitle" style="font-size:38px;font-weight:800;margin:0;color:#2563eb;letter-spacing:1px">
 PALUWAGAN
 </h1>
 
@@ -490,7 +490,7 @@ MANAGEMENT SYSTEM
 Choose how you want to access Paluwagan.
 </p>
 
-<button type="button" class="primary full"
+<button type="button" id="getStartedBtn" class="primary full"
 onclick="showAccessOptions()">
 GET STARTED
 </button>
@@ -539,7 +539,58 @@ USER LOGIN
 
 </div>
 
+<!-- REQUEST ADMIN BUTTON -->
+<button type="button" class="primary full"
+style="margin-top:16px"
+onclick="showAdminRequest()">
+REQUEST ADMIN
+</button>
+
 </div>
+
+<!-- ADMIN REQUEST FORM -->
+<div id="adminRequestScreen" class="hidden"
+style="margin-top:20px;text-align:left">
+
+<h2 style="text-align:center;margin-bottom:8px">
+REQUEST ADMIN ACCESS
+</h2>
+
+<p style="font-size:13px;color:#888;text-align:center;margin-bottom:20px">
+Submit your details for Administrator approval.
+</p>
+
+<form id="adminRequestForm">
+
+<label>Full Name</label>
+<input type="text" id="adminRequestName"
+placeholder="Enter your full name" required>
+
+<label>Email Address</label>
+<input type="email" id="adminRequestEmail"
+placeholder="Enter your email address" required>
+
+<label>Reason for Request</label>
+<textarea id="adminRequestReason"
+placeholder="Why do you need Admin access?"
+required></textarea>
+
+<button type="submit" class="primary full">
+SUBMIT REQUEST
+</button>
+
+<button type="button" class="primary full"
+style="margin-top:10px;background:#64748b"
+onclick="backToAccessOptions()">
+BACK
+</button>
+
+<p id="adminRequestMessage"
+style="font-size:13px;text-align:center;margin-top:12px"></p>
+
+</form>
+</div>
+  
 </div>
 <!-- END GET STARTED SCREEN -->
   
@@ -703,6 +754,12 @@ BACK TO GET STARTED
 </div>
 
 <button class="primary full" type="button"
+style="margin-bottom:10px"
+onclick="showAdminRequest()">
+REQUEST ADMIN ACCESS
+</button>
+  
+<button class="primary full" type="button"
 onclick="userLogout()">
 LOG OUT
 </button>
@@ -836,6 +893,22 @@ onclick="navigate('userApplications',this)">
 </div>
 </div>
 
+<!-- ADMIN ACCESS REQUESTS -->
+<div class="panel" id="adminRequestsPanel" style="margin-bottom:20px">
+
+    <div class="panel-head">
+        <h3>🔔 Admin Access Requests</h3>
+        <span id="adminRequestCount">0 Pending</span>
+    </div>
+
+    <div id="adminRequestsList">
+        <p style="font-size:13px;color:#888;text-align:center;padding:15px">
+            No admin access requests yet.
+        </p>
+    </div>
+
+</div>
+  
 <div class="hero">
 <div class="hero-icon">🤝</div>
 <div>
@@ -1442,8 +1515,141 @@ window.showAdminLogin = function(){
 };
 
 window.showAccessOptions = function(){
+
     $("accessOptions").classList.remove("hidden");
+
+    $("welcomeTitle").textContent = "WELCOME";
+
+    $("getStartedBtn").classList.add("hidden");
+
 };
+
+window.showAdminRequest = async function(){
+
+    const user = registrationAuth.currentUser;
+
+    if(!user){
+        alert("Please log in using your approved user account first.");
+        showUserLogin();
+        return;
+    }
+
+    try{
+
+        const applicationSnap = await getDoc(
+            doc(registrationDb,"userApplications",user.uid)
+        );
+
+        if(!applicationSnap.exists() ||
+           applicationSnap.data().status !== "approved"){
+
+            alert("Only approved registered users can request Admin access.");
+            return;
+        }
+
+        const application = applicationSnap.data();
+
+        $("adminRequestName").value = application.fullName || "";
+        $("adminRequestEmail").value = user.email || "";
+
+        $("accessOptions").classList.add("hidden");
+        $("adminRequestScreen").classList.remove("hidden");
+
+    }catch(err){
+
+        console.error(err);
+        alert("Unable to verify your account. Please try again.");
+
+    }
+
+};
+
+window.backToAccessOptions = function(){
+
+    $("adminRequestScreen").classList.add("hidden");
+
+    if(registrationAuth.currentUser){
+
+        $("welcomeScreen").classList.add("hidden");
+        $("userDashboardScreen").classList.remove("hidden");
+
+    }else{
+
+        $("welcomeScreen").classList.remove("hidden");
+        $("accessOptions").classList.remove("hidden");
+
+    }
+
+};
+
+ // ===================================
+// SUBMIT ADMIN ACCESS REQUEST
+// ===================================
+
+$("adminRequestForm").addEventListener("submit",async e=>{
+
+    e.preventDefault();
+
+    const user = registrationAuth.currentUser;
+
+    if(!user){
+        alert("Please log in first.");
+        return;
+    }
+
+    const button = $("adminRequestForm").querySelector(
+        'button[type="submit"]'
+    );
+
+    const message = $("adminRequestMessage");
+
+    button.disabled = true;
+    message.textContent = "Submitting request...";
+
+    try{
+
+        const applicationSnap = await getDoc(
+            doc(registrationDb,"userApplications",user.uid)
+        );
+
+        if(!applicationSnap.exists() ||
+           applicationSnap.data().status !== "approved"){
+
+            message.textContent = "Your account is not approved.";
+            return;
+        }
+
+        const application = applicationSnap.data();
+
+        await addDoc(
+            collection(registrationDb,"adminRequests"),
+            {
+                uid: user.uid,
+                fullName: application.fullName,
+                email: user.email,
+                reason: $("adminRequestReason").value.trim(),
+                status: "pending",
+                createdAt: serverTimestamp()
+            }
+        );
+
+        $("adminRequestForm").reset();
+
+        message.textContent =
+            "Your Admin access request was submitted successfully.";
+
+    }catch(err){
+
+        console.error(err);
+        message.textContent = "Request failed: " + err.message;
+
+    }finally{
+
+        button.disabled = false;
+
+    }
+
+}); 
   
 window.showRegistration = function(){
     $("welcomeScreen").classList.add("hidden");
@@ -1468,9 +1674,20 @@ $("backToLoginBtn").addEventListener("click",()=>{
 // ===================================
 
 window.backToAdminLogin = function(){
+
     $("userLoginScreen").classList.add("hidden");
     $("registerScreen").classList.add("hidden");
+    $("adminRequestScreen").classList.add("hidden");
+    $("accessOptions").classList.add("hidden");
+
+    $("welcomeTitle").textContent = "PALUWAGAN";
+
+    $("getStartedBtn").textContent = "GET STARTED";
+    $("getStartedBtn").classList.remove("hidden");
+    $("getStartedBtn").onclick = showAccessOptions;
+
     $("welcomeScreen").classList.remove("hidden");
+
 };
 
 // ===================================
@@ -1849,7 +2066,7 @@ snap.forEach(d=>settings[d.id]=d.data());
 
 // LOAD USER APPLICATIONS
 await loadUserApplications();
-
+await loadAdminRequests();
 renderAll();
 $("connection").textContent="Connected to Firebase";
 
@@ -1864,6 +2081,149 @@ notify("Database error: "+err.message);
 // LOAD USER APPLICATIONS
 // ===================================
 
+// ===================================
+// LOAD ADMIN ACCESS REQUESTS
+// ===================================
+
+async function loadAdminRequests(){
+
+    const list = $("adminRequestsList");
+    const count = $("adminRequestCount");
+
+    try{
+
+        const snapshot = await getDocs(
+            collection(db,"adminRequests")
+        );
+
+        const requests = [];
+
+        snapshot.forEach(document => {
+            requests.push({
+                id: document.id,
+                ...document.data()
+            });
+        });
+
+        const pending = requests.filter(
+            request => request.status === "pending"
+        );
+
+        count.textContent = pending.length + " Pending";
+
+        if(requests.length === 0){
+            list.innerHTML = `
+                <p style="font-size:13px;color:#888;text-align:center;padding:15px">
+                    No admin access requests yet.
+                </p>`;
+            return;
+        }
+
+        list.innerHTML = requests.map(request => `
+            <div style="border:1px solid #e5e7eb;border-radius:12px;padding:15px;margin-bottom:12px">
+
+                <h4>${escapeHTML(request.fullName || "")}</h4>
+
+                <p style="font-size:13px;color:#64748b">
+                    ${escapeHTML(request.email || "")}
+                </p>
+
+                <p style="font-size:13px;margin:10px 0">
+                    ${escapeHTML(request.reason || "")}
+                </p>
+
+                <strong>Status: ${escapeHTML(request.status || "")}</strong>
+
+                ${request.status === "pending" ? `
+                    <div style="display:flex;gap:8px;margin-top:12px">
+                        <button class="primary"
+                            onclick="approveAdminRequest('${request.id}')">
+                            ACCEPT
+                        </button>
+
+                        <button class="danger"
+                            onclick="rejectAdminRequest('${request.id}')">
+                            REJECT
+                        </button>
+                    </div>
+                ` : ""}
+
+            </div>
+        `).join("");
+
+    }catch(err){
+
+        console.error(err);
+        list.textContent = "Unable to load admin requests.";
+
+    }
+
+}
+
+// ===================================
+// APPROVE ADMIN ACCESS REQUEST
+// ===================================
+
+window.approveAdminRequest = async function(requestId){
+
+    if(!confirm("Accept this Admin access request?")) return;
+
+    try{
+
+        await updateDoc(
+            doc(db,"adminRequests",requestId),
+            {
+                status:"approved",
+                reviewedAt:serverTimestamp()
+            }
+        );
+
+        await loadAdminRequests();
+
+        notify("Admin access request approved.");
+
+    }catch(err){
+
+        console.error(err);
+        notify("Unable to approve request: "+err.message);
+
+    }
+
+};
+
+
+// ===================================
+// REJECT ADMIN ACCESS REQUEST
+// ===================================
+
+window.rejectAdminRequest = async function(requestId){
+
+    if(!confirm("Reject this Admin access request?")) return;
+
+    try{
+
+        await updateDoc(
+            doc(db,"adminRequests",requestId),
+            {
+                status:"rejected",
+                reviewedAt:serverTimestamp()
+            }
+        );
+
+        await loadAdminRequests();
+
+        notify("Admin access request rejected.");
+
+    }catch(err){
+
+        console.error(err);
+        notify("Unable to reject request: "+err.message);
+
+    }
+
+};
+
+  
 // ===================================
 // ESCAPE HTML - SECURITY
 // ===================================
