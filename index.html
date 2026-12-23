@@ -480,7 +480,7 @@ max-width:90%;
 PALUWAGAN
 </h1>
 
-<p style="font-size:13px;letter-spacing:3px;margin:5px 0 0;color:#64748b">
+<p id="welcomeSubtitle" style="font-size:13px;letter-spacing:1px;margin:5px 0 0;color:#64748b">
 MANAGEMENT SYSTEM
 </p>
 
@@ -1519,6 +1519,8 @@ window.showAccessOptions = function(){
     $("accessOptions").classList.remove("hidden");
 
     $("welcomeTitle").textContent = "WELCOME";
+
+  $("welcomeSubtitle").textContent = "Paluwagan Management System";
 
     $("getStartedBtn").classList.add("hidden");
 
