@@ -492,6 +492,13 @@ MANAGEMENT SYSTEM
 Choose how you want to access Paluwagan.
 </p>
 
+<button type="button" class="primary full"
+onclick="showAccessOptions()">
+GET STARTED
+</button>
+
+<div id="accessOptions" class="hidden">
+  
 <div style="border:1px solid #e5e7eb;border-radius:14px;padding:17px;margin-bottom:14px;text-align:left">
 
 <h3 style="margin:0 0 6px">🛡️Administrator</h3>
@@ -1436,6 +1443,10 @@ window.showAdminLogin = function(){
     $("loginScreen").classList.remove("hidden");
 };
 
+window.showAccessOptions = function(){
+    $("accessOptions").classList.remove("hidden");
+};
+  
 window.showRegistration = function(){
     $("welcomeScreen").classList.add("hidden");
     $("loginScreen").classList.add("hidden");
