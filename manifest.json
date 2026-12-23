@@ -1,0 +1,17 @@
+{
+  "name": "Paluwagan Management System",
+  "short_name": "Paluwagan",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dc2626",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
