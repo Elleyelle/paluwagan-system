@@ -456,9 +456,133 @@ max-width:90%;
 <button class="primary full" id="loginBtn">LOGIN</button>
 </form>
 <p style="margin-top:17px;margin-bottom:0">Secure Administrator Access</p>
+
+<button type="button" class="primary full"
+onclick="showRegistration()">
+CREATE USER ACCOUNT
+</button>
+
+<button type="button" class="primary full"
+onclick="showUserLogin()">
+USER LOGIN
+</button>
+  
 </div>
 </div>
 
+<!-- USER REGISTRATION FORM -->
+<div id="registerScreen" class="hidden">
+<div class="login-card">
+<div class="login-logo">🤝</div>
+<h2>Create User Account</h2>
+<p>Register for Paluwagan</p>
+
+<form id="registerForm">
+
+<label>Full Name
+<input id="registerName" type="text" required
+placeholder="Enter your full name">
+</label>
+
+<label>Email Address
+<input id="registerEmail" type="email" required
+placeholder="Enter your email">
+</label>
+
+<label>Password
+<input id="registerPassword" type="password"
+required minlength="6" placeholder="Create password">
+</label>
+
+<label>Confirm Password
+<input id="confirmRegisterPassword" type="password"
+required minlength="6" placeholder="Confirm password">
+</label>
+
+<button class="primary full" id="registerBtn" type="submit">
+CREATE ACCOUNT
+</button>
+
+</form>
+
+<p id="registrationMessage"></p>
+
+<button class="primary full" type="button"
+id="backToLoginBtn">
+BACK TO LOGIN
+</button>
+
+</div>
+</div>
+
+<!-- USER LOGIN -->
+<div id="userLoginScreen" class="hidden">
+
+<div class="login-card">
+
+<div class="login-logo">🤝</div>
+
+<h2>Paluwagan User Login</h2>
+<p>User Account Access</p>
+
+<form id="userLoginForm">
+
+<label>Email Address
+<input id="userLoginEmail" type="email"
+required autocomplete="username">
+</label>
+
+<label>Password
+<input id="userLoginPassword" type="password"
+required autocomplete="current-password">
+</label>
+
+<button class="primary full" id="userLoginBtn" type="submit">
+USER LOGIN
+</button>
+
+</form>
+
+<p id="userLoginMessage"></p>
+
+<button class="primary full" type="button"
+onclick="backToAdminLogin()">
+BACK TO ADMIN LOGIN
+</button>
+
+</div>
+</div>
+
+<!-- USER DASHBOARD -->
+<div id="userDashboardScreen" class="hidden">
+
+<div class="login-card">
+
+<div class="login-logo">🤝</div>
+
+<h2>Welcome to Paluwagan!</h2>
+
+<p>User Dashboard</p>
+
+<div style="text-align:left;margin:20px 0">
+    <p><strong>Full Name:</strong></p>
+    <p id="userDashboardName">—</p>
+
+    <p><strong>Email Address:</strong></p>
+    <p id="userDashboardEmail">—</p>
+
+    <p><strong>Account Status:</strong></p>
+    <p id="userDashboardStatus">Approved</p>
+</div>
+
+<button class="primary full" type="button"
+onclick="userLogout()">
+LOG OUT
+</button>
+
+</div>
+</div>
+  
 <!-- MAIN APP -->
 <div id="app" class="hidden">
 
@@ -471,6 +595,12 @@ max-width:90%;
 <nav class="nav">
 <button class="active" data-page="dashboard" onclick="navigate('dashboard',this)"><span>⌂</span>Dashboard</button>
 <button data-page="members" onclick="navigate('members',this)"><span>👥</span>Members</button>
+
+<button data-page="userApplications"
+onclick="navigate('userApplications',this)">
+<span>👤</span>User Applications
+</button>  
+  
 <button data-page="contributions" onclick="navigate('contributions',this)"><span>💳</span>Contributions</button>
 <button data-page="loans" onclick="navigate('loans',this)"><span>💰</span>Loans</button>
 <button data-page="lineup" onclick="navigate('lineup',this)"><span>☷</span>Line-Up</button>
@@ -737,6 +867,36 @@ max-width:90%;
 </div>
 </section>
 
+<!-- PENDING USER APPLICATIONS -->
+<section id="userApplications" class="page">
+
+<div class="panel">
+
+<div class="panel-head">
+<h2>Pending User Applications</h2>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Full Name</th>
+<th>Email</th>
+<th>Date Registered</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="userApplicationsTable"></tbody>
+
+</table>
+</div>
+
+</div>
+
+</section>  
+
 <!-- LOANS -->
 <section id="loans" class="page">
 <div class="panel">
@@ -928,16 +1088,16 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 
 import {
 getAuth,onAuthStateChanged,signInWithEmailAndPassword,
-signOut,EmailAuthProvider,reauthenticateWithCredential,
-updatePassword,updateProfile,browserSessionPersistence,
-setPersistence
+createUserWithEmailAndPassword,signOut,EmailAuthProvider,
+reauthenticateWithCredential,updatePassword,updateProfile,
+browserSessionPersistence,setPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
+  
 import {
-getFirestore,collection,addDoc,getDocs,doc,
-setDoc,updateDoc
+getFirestore,collection,addDoc,getDocs,getDoc,doc,
+setDoc,updateDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+  
 import {
 getStorage,ref,uploadBytes,getDownloadURL
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -966,6 +1126,10 @@ const auth=getAuth(firebaseApp);
 await setPersistence(auth,browserSessionPersistence);
 const db=getFirestore(firebaseApp);
 const storage=getStorage(firebaseApp);
+
+const registrationApp = initializeApp(firebaseConfig, "registrationApp");
+const registrationAuth = getAuth(registrationApp);
+const registrationDb = getFirestore(registrationApp);
   
 let currentUser=null;
 let profitUnlocked=false;
@@ -1141,6 +1305,226 @@ $("loginForm").addEventListener("submit", async e => {
     }
 });
 
+// ===================================
+// USER REGISTRATION
+// ===================================
+
+window.showRegistration = function(){
+    $("loginScreen").classList.add("hidden");
+    $("registerScreen").classList.remove("hidden");
+};
+
+$("backToLoginBtn").addEventListener("click",()=>{
+    $("registerScreen").classList.add("hidden");
+    $("loginScreen").classList.remove("hidden");
+});
+
+// ===================================
+// USER LOGIN SCREEN NAVIGATION
+// ===================================
+
+window.showUserLogin = function(){
+    $("loginScreen").classList.add("hidden");
+    $("registerScreen").classList.add("hidden");
+    $("userLoginScreen").classList.remove("hidden");
+};
+
+window.backToAdminLogin = function(){
+    $("userLoginScreen").classList.add("hidden");
+    $("registerScreen").classList.add("hidden");
+    $("loginScreen").classList.remove("hidden");
+};
+
+// ===================================
+// USER LOGIN WITH ADMIN APPROVAL CHECK
+// ===================================
+
+$("userLoginForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+
+    const email=$("userLoginEmail").value.trim();
+    const password=$("userLoginPassword").value;
+    const button=$("userLoginBtn");
+    const message=$("userLoginMessage");
+
+    button.disabled=true;
+    message.textContent="Checking account...";
+
+    try{
+        await setPersistence(registrationAuth,browserSessionPersistence);
+
+        const result=await signInWithEmailAndPassword(
+            registrationAuth,
+            email,
+            password
+        );
+
+        const user=result.user;
+
+        const applicationSnap=await getDoc(
+            doc(registrationDb,"userApplications",user.uid)
+        );
+
+        if(!applicationSnap.exists()){
+            await signOut(registrationAuth);
+            message.textContent="User application not found.";
+            return;
+        }
+
+        const application=applicationSnap.data();
+
+        if(application.status==="pending"){
+            await signOut(registrationAuth);
+            message.textContent="Your account is waiting for Administrator approval.";
+            return;
+        }
+
+        if(application.status==="rejected"){
+            await signOut(registrationAuth);
+            message.textContent="Your account application was rejected.";
+            return;
+        }
+
+        if(application.status!=="approved"){
+            await signOut(registrationAuth);
+            message.textContent="Your account is not approved.";
+            return;
+        }
+
+        $("loginScreen").classList.add("hidden");
+        $("registerScreen").classList.add("hidden");
+        $("userLoginScreen").classList.add("hidden");
+
+        $("userDashboardScreen").classList.remove("hidden");
+
+        $("userDashboardName").textContent=application.fullName || "";
+        $("userDashboardEmail").textContent=user.email || "";
+        $("userDashboardStatus").textContent="Approved";
+
+        message.textContent="";
+
+    }catch(err){
+        console.error(err);
+        message.textContent=authError(err);
+    }finally{
+        button.disabled=false;
+    }
+});
+
+// ===================================
+// USER LOGOUT
+// ===================================
+
+window.userLogout=async function(){
+
+    if(!confirm("Are you sure you want to log out?")) return;
+
+    await signOut(registrationAuth);
+
+    $("userDashboardScreen").classList.add("hidden");
+    $("userLoginScreen").classList.remove("hidden");
+
+    $("userLoginForm").reset();
+
+    notify("Successfully logged out.");
+};
+
+// ===================================
+// USER SESSION CHECK
+// ===================================
+
+onAuthStateChanged(registrationAuth,async user=>{
+
+    if(!user) return;
+
+    try{
+
+        const applicationSnap=await getDoc(
+            doc(registrationDb,"userApplications",user.uid)
+        );
+
+        if(!applicationSnap.exists()){
+            await signOut(registrationAuth);
+            return;
+        }
+
+        const application=applicationSnap.data();
+
+        if(application.status!=="approved"){
+            await signOut(registrationAuth);
+            return;
+        }
+
+        $("loginScreen").classList.add("hidden");
+        $("registerScreen").classList.add("hidden");
+        $("userLoginScreen").classList.add("hidden");
+        $("userDashboardScreen").classList.remove("hidden");
+
+        $("userDashboardName").textContent=application.fullName || "";
+        $("userDashboardEmail").textContent=user.email || "";
+        $("userDashboardStatus").textContent="Approved";
+
+    }catch(err){
+        console.error("User session error:",err);
+        await signOut(registrationAuth);
+    }
+
+});
+ 
+$("registerForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+
+    const fullName=$("registerName").value.trim();
+    const email=$("registerEmail").value.trim();
+    const password=$("registerPassword").value;
+    const confirmPassword=$("confirmRegisterPassword").value;
+    const button=$("registerBtn");
+
+    if(password!==confirmPassword){
+        $("registrationMessage").textContent="Passwords do not match.";
+        return;
+    }
+
+    button.disabled=true;
+    $("registrationMessage").textContent="Creating account...";
+
+    try{
+        const result=await createUserWithEmailAndPassword(
+            registrationAuth,
+            email,
+            password
+        );
+
+        const user=result.user;
+
+        await setDoc(
+            doc(registrationDb,"userApplications",user.uid),
+            {
+                uid:user.uid,
+                fullName:fullName,
+                email:email,
+                status:"pending",
+                createdAt:serverTimestamp()
+            }
+        );
+
+        await signOut(registrationAuth);
+
+        $("registerForm").reset();
+
+        $("registrationMessage").textContent=
+            "Registration successful! Your account is waiting for Administrator approval.";
+
+        notify("Registration submitted successfully.");
+
+    }catch(err){
+        console.error(err);
+        $("registrationMessage").textContent=authError(err);
+    }finally{
+        button.disabled=false;
+    }
+});  
+  
 function authError(err){
 const codes={
 "auth/invalid-credential":"Incorrect email or password.",
@@ -1321,6 +1705,9 @@ const snap=await getDocs(collection(db,"settings"));
 settings={};
 snap.forEach(d=>settings[d.id]=d.data());
 
+// LOAD USER APPLICATIONS
+await loadUserApplications();
+
 renderAll();
 $("connection").textContent="Connected to Firebase";
 
@@ -1330,6 +1717,126 @@ $("connection").textContent="Firebase Error";
 notify("Database error: "+err.message);
 }
 }
+
+// ===================================
+// LOAD USER APPLICATIONS
+// ===================================
+
+async function loadUserApplications(){
+
+    const table=$("userApplicationsTable");
+    if(!table) return;
+
+    try{
+        const applications=await getCol("userApplications");
+
+        table.innerHTML="";
+
+        if(applications.length===0){
+            table.innerHTML=`
+                <tr>
+                    <td colspan="5">No user applications found.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        applications.forEach(user=>{
+
+            const date=user.createdAt?.toDate
+                ? user.createdAt.toDate().toLocaleDateString()
+                : "—";
+
+            const row=document.createElement("tr");
+
+            row.innerHTML=`
+                <td>${escapeHTML(user.fullName || "")}</td>
+                <td>${escapeHTML(user.email || "")}</td>
+                <td>${date}</td>
+                <td>${escapeHTML(user.status || "pending")}</td>
+                <td>
+                    ${
+                        user.status==="pending"
+                        ? `
+                            <button class="primary"
+                            onclick="approveApplication('${user.id}')">
+                            Approve
+                            </button>
+
+                            <button class="danger"
+                            onclick="rejectApplication('${user.id}')">
+                            Reject
+                            </button>
+                        `
+                        : "—"
+                    }
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+
+    }catch(err){
+        console.error(err);
+        table.innerHTML=`
+            <tr>
+                <td colspan="5">Unable to load applications.</td>
+            </tr>
+        `;
+    }
+}
+
+// ===================================
+// APPROVE USER APPLICATION
+// ===================================
+
+window.approveApplication = async function(uid){
+
+    if(!confirm("Approve this user account?")) return;
+
+    try{
+        await updateDoc(
+            doc(db,"userApplications",uid),
+            {
+                status:"approved"
+            }
+        );
+
+        notify("User account approved successfully.");
+        await loadUserApplications();
+
+    }catch(err){
+        console.error(err);
+        notify("Approval failed: "+err.message);
+    }
+};
+
+
+// ===================================
+// REJECT USER APPLICATION
+// ===================================
+
+window.rejectApplication = async function(uid){
+
+    if(!confirm("Reject this user application?")) return;
+
+    try{
+        await updateDoc(
+            doc(db,"userApplications",uid),
+            {
+                status:"rejected"
+            }
+        );
+
+        notify("User application rejected.");
+        await loadUserApplications();
+
+    }catch(err){
+        console.error(err);
+        notify("Rejection failed: "+err.message);
+    }
+};
+
 
 /* ===================================
    DASHBOARD RENDER
