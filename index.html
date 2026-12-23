@@ -26,6 +26,33 @@ position:fixed;inset:0;z-index:1000;
 display:grid;place-items:center;padding:20px;
 background:linear-gradient(135deg,#061d49,#0757bd,#5797f5);
 }
+
+/* GET STARTED SCREEN */
+#welcomeScreen{
+position:fixed;
+inset:0;
+z-index:1001;
+display:grid;
+place-items:center;
+padding:20px;
+overflow-y:auto;
+background:linear-gradient(135deg,#061d49,#0757bd,#5797f5);
+}
+
+/* USER REGISTRATION, LOGIN AND DASHBOARD */
+#registerScreen,
+#userLoginScreen,
+#userDashboardScreen{
+position:fixed;
+inset:0;
+z-index:1002;
+display:grid;
+place-items:center;
+padding:20px;
+overflow-y:auto;
+background:linear-gradient(135deg,#061d49,#0757bd,#5797f5);
+}
+
 .login-card{
 background:#fff;width:min(390px,100%);
 padding:30px;border-radius:22px;
@@ -440,22 +467,99 @@ max-width:90%;
 
 <body>
 
+<!-- GET STARTED SCREEN -->
+<div id="welcomeScreen" class="hidden">
+
+<div class="login-card" style="max-width:480px;text-align:center">
+
+<div style="background:#f1f6ff;padding:22px;border-radius:16px;margin-bottom:20px">
+
+<div style="font-size:48px;margin-bottom:8px">🤝</div>
+
+<h1 style="font-size:38px;font-weight:800;margin:0;color:#2563eb;letter-spacing:1px">
+PALUWAGAN
+</h1>
+
+<p style="font-size:13px;letter-spacing:3px;margin:5px 0 0;color:#64748b">
+MANAGEMENT SYSTEM
+</p>
+
+</div>
+
+<h2 style="font-size:24px;margin-bottom:6px">GET STARTED</h2>
+
+<p style="font-size:14px;color:#888;margin-bottom:22px">
+Choose how you want to access Paluwagan.
+</p>
+
+<div style="border:1px solid #e5e7eb;border-radius:14px;padding:17px;margin-bottom:14px;text-align:left">
+
+<h3 style="margin:0 0 6px">Administrator</h3>
+
+<p style="font-size:13px;color:#888;margin:0 0 14px">
+Manage members, contributions and system activities.
+</p>
+
+<button type="button" class="primary full" onclick="showAdminLogin()">
+ADMIN LOGIN
+</button>
+
+</div>
+
+<div style="border:1px solid #e5e7eb;border-radius:14px;padding:17px;margin-bottom:14px;text-align:left">
+
+<h3 style="margin:0 0 6px">New User</h3>
+
+<p style="font-size:13px;color:#888;margin:0 0 14px">
+Create an account and wait for Administrator approval.
+</p>
+
+<button type="button" class="primary full" onclick="showRegistration()">
+CREATE ACCOUNT
+</button>
+
+</div>
+
+<div style="border:1px solid #e5e7eb;border-radius:14px;padding:17px;text-align:left">
+
+<h3 style="margin:0 0 6px">Registered User</h3>
+
+<p style="font-size:13px;color:#888;margin:0 0 14px">
+Sign in after your account has been approved.
+</p>
+
+<button type="button" class="primary full" onclick="showUserLogin()">
+USER LOGIN
+</button>
+
+</div>
+
+</div>
+</div>
+<!-- END GET STARTED SCREEN -->
+  
 <!-- ADMIN LOGIN -->
-<div id="loginScreen">
+<div id="loginScreen" class="hidden">
 <div class="login-card">
 <div class="login-logo">🤝</div>
 <h2>Paluwagan Management</h2>
 <p>Administrator Login</p>
+
 <form id="loginForm">
 <label>Email Address
 <input id="loginEmail" type="email" required autocomplete="username">
 </label>
+
 <label>Password
 <input id="loginPassword" type="password" required autocomplete="current-password">
 </label>
+
 <button class="primary full" id="loginBtn">LOGIN</button>
 </form>
-<p style="margin-top:17px;margin-bottom:0">Secure Administrator Access</p>
+
+<p style="margin-top:17px;margin-bottom:0">
+Secure Administrator Access
+</p>
 
 <button type="button" class="primary full"
 onclick="showRegistration()">
@@ -466,7 +570,13 @@ CREATE USER ACCOUNT
 onclick="showUserLogin()">
 USER LOGIN
 </button>
-  
+
+<button type="button" class="primary full"
+style="margin-top:12px;background:#64748b"
+onclick="document.getElementById('loginScreen').classList.add('hidden');document.getElementById('welcomeScreen').classList.remove('hidden');">
+BACK TO GET STARTED
+</button>
+
 </div>
 </div>
 
@@ -547,7 +657,7 @@ USER LOGIN
 
 <button class="primary full" type="button"
 onclick="backToAdminLogin()">
-BACK TO ADMIN LOGIN
+BACK TO GET STARTED
 </button>
 
 </div>
@@ -1306,33 +1416,40 @@ $("loginForm").addEventListener("submit", async e => {
 });
 
 // ===================================
-// USER REGISTRATION
+// SCREEN NAVIGATION
 // ===================================
 
+window.showAdminLogin = function(){
+    $("welcomeScreen").classList.add("hidden");
+    $("loginScreen").classList.remove("hidden");
+};
+
 window.showRegistration = function(){
+    $("welcomeScreen").classList.add("hidden");
     $("loginScreen").classList.add("hidden");
     $("registerScreen").classList.remove("hidden");
 };
 
+window.showUserLogin = function(){
+    $("welcomeScreen").classList.add("hidden");
+    $("loginScreen").classList.add("hidden");
+    $("registerScreen").classList.add("hidden");
+    $("userLoginScreen").classList.remove("hidden");
+};
+
 $("backToLoginBtn").addEventListener("click",()=>{
     $("registerScreen").classList.add("hidden");
-    $("loginScreen").classList.remove("hidden");
+    $("welcomeScreen").classList.remove("hidden");
 });
 
 // ===================================
 // USER LOGIN SCREEN NAVIGATION
 // ===================================
 
-window.showUserLogin = function(){
-    $("loginScreen").classList.add("hidden");
-    $("registerScreen").classList.add("hidden");
-    $("userLoginScreen").classList.remove("hidden");
-};
-
 window.backToAdminLogin = function(){
     $("userLoginScreen").classList.add("hidden");
     $("registerScreen").classList.add("hidden");
-    $("loginScreen").classList.remove("hidden");
+    $("welcomeScreen").classList.remove("hidden");
 };
 
 // ===================================
@@ -1394,7 +1511,7 @@ $("userLoginForm").addEventListener("submit",async e=>{
         $("loginScreen").classList.add("hidden");
         $("registerScreen").classList.add("hidden");
         $("userLoginScreen").classList.add("hidden");
-
+$("welcomeScreen").classList.add("hidden");
         $("userDashboardScreen").classList.remove("hidden");
 
         $("userDashboardName").textContent=application.fullName || "";
@@ -1422,13 +1539,14 @@ window.userLogout=async function(){
     await signOut(registrationAuth);
 
     $("userDashboardScreen").classList.add("hidden");
-    $("userLoginScreen").classList.remove("hidden");
+    $("userLoginScreen").classList.add("hidden");
+    $("welcomeScreen").classList.remove("hidden");
 
     $("userLoginForm").reset();
 
     notify("Successfully logged out.");
 };
-
+  
 // ===================================
 // USER SESSION CHECK
 // ===================================
@@ -1458,6 +1576,7 @@ onAuthStateChanged(registrationAuth,async user=>{
         $("loginScreen").classList.add("hidden");
         $("registerScreen").classList.add("hidden");
         $("userLoginScreen").classList.add("hidden");
+      $("welcomeScreen").classList.add("hidden");
         $("userDashboardScreen").classList.remove("hidden");
 
         $("userDashboardName").textContent=application.fullName || "";
@@ -1528,7 +1647,8 @@ $("registerForm").addEventListener("submit",async e=>{
 function authError(err){
 const codes={
 "auth/invalid-credential":"Incorrect email or password.",
-"auth/user-not-found":"Administrator account not found.",
+"auth/email-already-in-use":"This email is already registered.",  
+"auth/user-not-found":"Account not found. Check your email address.",
 "auth/wrong-password":"Incorrect password.",
 "auth/too-many-requests":"Too many attempts. Try again later.",
 "auth/network-request-failed":"Check your internet connection."
@@ -1544,9 +1664,10 @@ onAuthStateChanged(auth, async user => {
 
     currentUser = user;
 
-    $("loginScreen").classList.toggle("hidden", !!user);
-    $("app").classList.toggle("hidden", !user);
-
+$("welcomeScreen").classList.toggle("hidden", !!user);
+$("loginScreen").classList.add("hidden");
+$("app").classList.toggle("hidden", !user);
+  
     if (user) {
         $("headerName").textContent = user.displayName || "Administrator";
         $("headerEmail").textContent = user.email || "";
@@ -1722,6 +1843,20 @@ notify("Database error: "+err.message);
 // LOAD USER APPLICATIONS
 // ===================================
 
+// ===================================
+// ESCAPE HTML - SECURITY
+// ===================================
+
+function escapeHTML(value){
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+  
 async function loadUserApplications(){
 
     const table=$("userApplicationsTable");
