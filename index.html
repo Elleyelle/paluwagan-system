@@ -20,6 +20,16 @@ button{cursor:pointer}
 :root{--blue:#0756bd;--navy:#092c5d;--line:#dce5f2}
 .hidden{display:none!important}
 
+/* FIX SCREEN VISIBILITY: hidden must override ID-based display:grid */
+#loginScreen.hidden,
+#welcomeScreen.hidden,
+#registerScreen.hidden,
+#userLoginScreen.hidden,
+#userDashboardScreen.hidden,
+#app.hidden{
+    display:none !important;
+}
+
 /* LOGIN */
 #loginScreen{
 position:fixed;inset:0;z-index:1000;
@@ -462,17 +472,6 @@ max-width:90%;
     font-size: 20px;
   }
 }
-
-/* FIX: Make hidden screens stay hidden even when they have ID-based display rules */
-#loginScreen.hidden,
-#welcomeScreen.hidden,
-#registerScreen.hidden,
-#userLoginScreen.hidden,
-#userDashboardScreen.hidden,
-#app.hidden {
-    display: none !important;
-}
-
 </style>
 </head>
 
