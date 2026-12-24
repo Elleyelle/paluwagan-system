@@ -20,16 +20,6 @@ button{cursor:pointer}
 :root{--blue:#0756bd;--navy:#092c5d;--line:#dce5f2}
 .hidden{display:none!important}
 
-/* FIX SCREEN VISIBILITY: hidden must override ID-based display:grid */
-#loginScreen.hidden,
-#welcomeScreen.hidden,
-#registerScreen.hidden,
-#userLoginScreen.hidden,
-#userDashboardScreen.hidden,
-#app.hidden{
-    display:none !important;
-}
-
 /* LOGIN */
 #loginScreen{
 position:fixed;inset:0;z-index:1000;
@@ -472,13 +462,22 @@ max-width:90%;
     font-size: 20px;
   }
 }
+/* PALUWAGAN SCREEN VISIBILITY FIX */
+#welcomeScreen.hidden,
+#loginScreen.hidden,
+#registerScreen.hidden,
+#userLoginScreen.hidden,
+#userDashboardScreen.hidden,
+#app.hidden {
+  display: none !important;
+}
 </style>
 </head>
 
 <body>
 
 <!-- GET STARTED SCREEN -->
-<div id="welcomeScreen" class="hidden">
+<div id="welcomeScreen">
 
 <div class="login-card" style="max-width:480px;text-align:center">
 
@@ -1555,8 +1554,12 @@ $("loginForm").addEventListener("submit", async e => {
 // ===================================
 
 window.showAdminLogin = function(){
-    $("welcomeScreen").classList.add("hidden");
-    $("loginScreen").classList.remove("hidden");
+    const welcome = $("welcomeScreen");
+    const login = $("loginScreen");
+    welcome.classList.add("hidden");
+    welcome.style.display = "none";
+    login.classList.remove("hidden");
+    login.style.display = "grid";
 };
 
 window.showAccessOptions = function(){
@@ -1700,15 +1703,22 @@ $("adminRequestForm").addEventListener("submit",async e=>{
   
 window.showRegistration = function(){
     $("welcomeScreen").classList.add("hidden");
+    $("welcomeScreen").style.display = "none";
     $("loginScreen").classList.add("hidden");
+    $("loginScreen").style.display = "none";
     $("registerScreen").classList.remove("hidden");
+    $("registerScreen").style.display = "grid";
 };
 
 window.showUserLogin = function(){
     $("welcomeScreen").classList.add("hidden");
+    $("welcomeScreen").style.display = "none";
     $("loginScreen").classList.add("hidden");
+    $("loginScreen").style.display = "none";
     $("registerScreen").classList.add("hidden");
+    $("registerScreen").style.display = "none";
     $("userLoginScreen").classList.remove("hidden");
+    $("userLoginScreen").style.display = "grid";
 };
 
 $("backToLoginBtn").addEventListener("click",()=>{
@@ -1949,9 +1959,13 @@ onAuthStateChanged(auth, async user => {
 
     currentUser = user;
 
-$("welcomeScreen").classList.toggle("hidden", !!user);
-$("loginScreen").classList.add("hidden");
-$("app").classList.toggle("hidden", !user);
+if (user) {
+    $("welcomeScreen").classList.add("hidden");
+    $("loginScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+} else {
+    $("app").classList.add("hidden");
+}
   
     if (user) {
         $("headerName").textContent = user.displayName || "Administrator";
