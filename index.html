@@ -20,6 +20,16 @@ button{cursor:pointer}
 :root{--blue:#0756bd;--navy:#092c5d;--line:#dce5f2}
 .hidden{display:none!important}
 
+/* FIX SCREEN VISIBILITY: hidden must override ID-based display:grid */
+#loginScreen.hidden,
+#welcomeScreen.hidden,
+#registerScreen.hidden,
+#userLoginScreen.hidden,
+#userDashboardScreen.hidden,
+#app.hidden{
+    display:none !important;
+}
+
 /* LOGIN */
 #loginScreen{
 position:fixed;inset:0;z-index:1000;
@@ -462,22 +472,13 @@ max-width:90%;
     font-size: 20px;
   }
 }
-/* PALUWAGAN SCREEN VISIBILITY FIX */
-#welcomeScreen.hidden,
-#loginScreen.hidden,
-#registerScreen.hidden,
-#userLoginScreen.hidden,
-#userDashboardScreen.hidden,
-#app.hidden {
-  display: none !important;
-}
 </style>
 </head>
 
 <body>
 
 <!-- GET STARTED SCREEN -->
-<div id="welcomeScreen">
+<div id="welcomeScreen" class="hidden">
 
 <div class="login-card" style="max-width:480px;text-align:center">
 
@@ -677,7 +678,7 @@ Already registered? Log in using your approved user account.
 
 <button type="button" class="primary full"
 style="margin-top:12px;background:#64748b"
-onclick="document.getElementById('loginScreen').classList.add('hidden');document.getElementById('welcomeScreen').classList.remove('hidden');">
+onclick="backToWelcome()"
 BACK TO GET STARTED
 </button>
 
@@ -1554,14 +1555,21 @@ $("loginForm").addEventListener("submit", async e => {
 // ===================================
 
 window.showAdminLogin = function(){
-    const welcome = $("welcomeScreen");
-    const login = $("loginScreen");
-    welcome.classList.add("hidden");
-    welcome.style.display = "none";
-    login.classList.remove("hidden");
-    login.style.display = "grid";
+    $("welcomeScreen").classList.add("hidden");
+    $("loginScreen").classList.remove("hidden");
+    $("registerScreen").classList.add("hidden");
+    $("userLoginScreen").classList.add("hidden");
+    $("userDashboardScreen").classList.add("hidden");
 };
 
+window.backToWelcome = function(){
+    $("loginScreen").classList.add("hidden");
+    $("registerScreen").classList.add("hidden");
+    $("userLoginScreen").classList.add("hidden");
+    $("userDashboardScreen").classList.add("hidden");
+    $("welcomeScreen").classList.remove("hidden");
+};
+  
 window.showAccessOptions = function(){
 
     $("accessOptions").classList.remove("hidden");
@@ -1703,27 +1711,27 @@ $("adminRequestForm").addEventListener("submit",async e=>{
   
 window.showRegistration = function(){
     $("welcomeScreen").classList.add("hidden");
-    $("welcomeScreen").style.display = "none";
     $("loginScreen").classList.add("hidden");
-    $("loginScreen").style.display = "none";
     $("registerScreen").classList.remove("hidden");
-    $("registerScreen").style.display = "grid";
+    $("userLoginScreen").classList.add("hidden");
+    $("userDashboardScreen").classList.add("hidden");
 };
 
 window.showUserLogin = function(){
     $("welcomeScreen").classList.add("hidden");
-    $("welcomeScreen").style.display = "none";
     $("loginScreen").classList.add("hidden");
-    $("loginScreen").style.display = "none";
     $("registerScreen").classList.add("hidden");
-    $("registerScreen").style.display = "none";
+    $("userDashboardScreen").classList.add("hidden");
     $("userLoginScreen").classList.remove("hidden");
-    $("userLoginScreen").style.display = "grid";
 };
 
 $("backToLoginBtn").addEventListener("click",()=>{
     $("registerScreen").classList.add("hidden");
+    $("loginScreen").classList.add("hidden");
+    $("userLoginScreen").classList.add("hidden");
     $("welcomeScreen").classList.remove("hidden");
+    $("accessOptions").classList.remove("hidden");
+    $("getStartedBtn").classList.add("hidden");
 });
 
 // ===================================
@@ -1734,10 +1742,13 @@ window.backToAdminLogin = function(){
 
     $("userLoginScreen").classList.add("hidden");
     $("registerScreen").classList.add("hidden");
+    $("loginScreen").classList.add("hidden");
+    $("userDashboardScreen").classList.add("hidden");
     $("adminRequestScreen").classList.add("hidden");
     $("accessOptions").classList.add("hidden");
 
     $("welcomeTitle").textContent = "PALUWAGAN";
+    $("welcomeSubtitle").textContent = "MANAGEMENT SYSTEM";
 
     $("getStartedBtn").textContent = "GET STARTED";
     $("getStartedBtn").classList.remove("hidden");
@@ -1948,10 +1959,13 @@ const codes={
 "auth/too-many-requests":"Too many attempts. Try again later.",
 "auth/network-request-failed":"Check your internet connection."
 };
+  
 return codes[err.code]||err.message;
 }
-
 onAuthStateChanged(auth, async user => {
+if (user) {
+    $("loginScreen").classList.add("hidden");
+}
     if (user && !isAdmin(user)) {
         await signOut(auth);
         return;
@@ -1959,13 +1973,9 @@ onAuthStateChanged(auth, async user => {
 
     currentUser = user;
 
-if (user) {
-    $("welcomeScreen").classList.add("hidden");
-    $("loginScreen").classList.add("hidden");
-    $("app").classList.remove("hidden");
-} else {
-    $("app").classList.add("hidden");
-}
+$("welcomeScreen").classList.toggle("hidden", !!user);
+$("loginScreen").classList.add("hidden");
+$("app").classList.toggle("hidden", !user);
   
     if (user) {
         $("headerName").textContent = user.displayName || "Administrator";
