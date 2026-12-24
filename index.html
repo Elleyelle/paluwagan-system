@@ -462,6 +462,17 @@ max-width:90%;
     font-size: 20px;
   }
 }
+
+/* FIX: Make hidden screens stay hidden even when they have ID-based display rules */
+#loginScreen.hidden,
+#welcomeScreen.hidden,
+#registerScreen.hidden,
+#userLoginScreen.hidden,
+#userDashboardScreen.hidden,
+#app.hidden {
+    display: none !important;
+}
+
 </style>
 </head>
 
