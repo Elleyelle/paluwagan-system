@@ -1330,6 +1330,21 @@ Browse Photo
 <div id="toast" class="toast"></div>
 
 <script type="module">
+  window.addEventListener("error", function(e) {
+    alert(
+        "JAVASCRIPT ERROR:\n" +
+        e.message +
+        "\nLine: " +
+        e.lineno
+    );
+});
+
+window.addEventListener("unhandledrejection", function(e) {
+    alert(
+        "FIREBASE / PROMISE ERROR:\n" +
+        (e.reason?.message || e.reason)
+    );
+});
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
